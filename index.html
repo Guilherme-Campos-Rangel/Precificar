@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Precificador passo a passo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#FFF8F5;--ink:#2A1620;--muted:#7A6670;--card:#fff;--accent:#C2185B;--on:#fff;--mint:#D8F3E6;--mintink:#0F5A3C;--line:#EBD9DF;--warn:#FFF0C9;--warnink:#6B4A00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1C1217;--ink:#F8E9EE;--muted:#B79CA8;--card:#2A1B22;--accent:#FF7BAC;--on:#2A1620;--mint:#1F3A30;--mintink:#9BE3C0;--line:#43303A;--warn:#3F3213;--warnink:#F3D68A}}
+:root[data-theme="dark"]{--bg:#1C1217;--ink:#F8E9EE;--muted:#B79CA8;--card:#2A1B22;--accent:#FF7BAC;--on:#2A1620;--mint:#1F3A30;--mintink:#9BE3C0;--line:#43303A;--warn:#3F3213;--warnink:#F3D68A}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;padding-bottom:84px}
+main{max-width:640px;margin:0 auto;padding:20px 16px}
+h1,h2{font-family:"Bricolage Grotesque","Nunito Sans",system-ui,sans-serif;line-height:1.15;margin:0}
+h1{font-size:30px;font-weight:800}
+h2{font-size:23px;font-weight:800;margin-bottom:6px}
+.sub{color:var(--muted);margin:6px 0 18px}
+.tabs{display:flex;gap:6px;margin:0 0 18px}
+.tab{flex:1;height:8px;border-radius:99px;background:var(--line);border:0;padding:0;cursor:pointer}
+.tab.on{background:var(--accent)}
+.tab.done{background:var(--mintink)}
+.stepname{font-size:14px;color:var(--muted);margin-bottom:14px;font-weight:700}
+.step{display:none}.step.show{display:block}
+.help{background:var(--mint);color:var(--mintink);border-radius:14px;padding:12px 14px;margin:10px 0 16px;font-size:15px}
+.help b{display:block;margin-bottom:2px}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 4px}
+.hint{font-weight:400;color:var(--muted);display:block;font-size:13px}
+input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;min-height:46px}
+input:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ing{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.ing .g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.ing label{margin:8px 0 3px;font-size:12px}
+.ing .top{display:flex;gap:8px;align-items:center}
+.ing .cost{font-size:14px;color:var(--muted);margin-top:8px}
+.x{background:none;border:0;color:var(--muted);font-size:26px;line-height:1;cursor:pointer;min-width:40px;min-height:40px}
+.btn{font:inherit;font-weight:700;border-radius:99px;border:0;padding:12px 20px;min-height:46px;cursor:pointer;background:var(--accent);color:var(--on)}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.mini{font-size:14px;padding:8px 14px;min-height:40px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;z-index:5}
+.bar span{font-size:13px;color:var(--muted)}
+.bar strong{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:21px}
+.price{background:var(--accent);color:var(--on);border-radius:20px;padding:20px;text-align:center;margin:12px 0}
+.price small{display:block;opacity:.9}
+.price .big{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:46px;font-weight:800;line-height:1.1}
+.warn{background:var(--warn);color:var(--warnink);border-radius:14px;padding:12px 14px;margin:12px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0}
+td{padding:9px 4px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.wrap{overflow-x:auto}
+.saved{margin-top:26px}
+.saved .it{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
+.it button.nm{background:none;border:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer;padding:6px 0;min-height:40px;flex:1}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Quanto cobrar pelo meu produto?</h1>
+<p class="sub">Responda 5 passos curtos. A conta é feita sozinha e o preço aparece no final.</p>
+<div class="tools">
+<button class="btn ghost mini" id="ex">Ver um exemplo pronto</button>
+<button class="btn ghost mini" id="new">Começar do zero</button>
+</div>
+<div class="tabs" id="tabs"></div>
+<div class="stepname" id="stepname"></div>
+
+<section class="step" data-s="0">
+<h2>Passo 1: seu produto</h2>
+<div class="help"><b>Para que serve</b>Todo preço começa com uma pergunta: quanto eu faço de uma vez? Se uma receita rende 30 docinhos, o custo do lote será dividido por 30.</div>
+<label for="name">Nome do produto</label>
+<input id="name" placeholder="Ex.: Brigadeiro gourmet">
+<label for="yield">Quantas unidades saem de um lote?<span class="hint">Um lote é uma produção inteira: uma receita, uma fornada, uma remessa.</span></label>
+<input id="yield" inputmode="decimal" placeholder="Ex.: 30">
+</section>
+
+<section class="step" data-s="1">
+<h2>Passo 2: o que você usa</h2>
+<div class="help"><b>Como preencher</b>Para cada ingrediente ou material, diga quanto pagou na embalagem, quanto vem nela e quanto você usa no lote. Use a mesma unidade nos dois campos de quantidade (gramas, ml ou unidades). Exemplo: leite condensado, R$ 7,50, 395 g na lata, 790 g usados.</div>
+<div id="ings"></div>
+<button class="btn ghost" id="addIng">Adicionar item</button>
+</section>
+
+<section class="step" data-s="2">
+<h2>Passo 3: embalagem, tempo e energia</h2>
+<div class="help"><b>Por que contar isso?</b>Seu tempo, o gás e a caixinha também custam dinheiro. Quem ignora esses valores acaba trabalhando de graça sem perceber.</div>
+<label for="pack">Embalagem de cada unidade (R$)<span class="hint">Forminha, caixa, etiqueta, saquinho. Some tudo que vai em uma unidade.</span></label>
+<input id="pack" inputmode="decimal" placeholder="Ex.: 0,40">
+<div class="row2">
+<div><label for="hours">Horas gastas no lote</label><input id="hours" inputmode="decimal" placeholder="Ex.: 2"></div>
+<div><label for="rate">Valor da sua hora (R$)</label><input id="rate" inputmode="decimal" placeholder="Ex.: 15"></div>
+</div>
+<span class="hint">Não sabe quanto vale sua hora? Pense em quanto você gostaria de ganhar por mês e divida pelas horas que trabalha.</span>
+<label for="energy">Gás e energia do lote (R$)<span class="hint">Estimativa. Ex.: R$ 2 de gás por fornada.</span></label>
+<input id="energy" inputmode="decimal" placeholder="Ex.: 2">
+</section>
+
+<section class="step" data-s="3">
+<h2>Passo 4: despesas e lucro</h2>
+<div class="help"><b>Em porcentagem do preço de venda</b>Algumas contas crescem junto com a venda: taxa da maquininha, comissão de aplicativo, imposto. Outras são gastos do negócio que precisam ser pagos, como internet, aluguel e divulgação. Por fim, o lucro é o que sobra para você.</div>
+<label for="fee">Taxas de venda (%)<span class="hint">Maquininha, Pix com taxa, app de entrega, impostos. Sem nada disso? Deixe 0.</span></label>
+<input id="fee" inputmode="decimal" placeholder="Ex.: 5">
+<label for="fixed">Despesas do negócio (%)<span class="hint">Uma ideia simples para começar: 10%. Quem tem despesas maiores deve usar mais.</span></label>
+<input id="fixed" inputmode="decimal" placeholder="Ex.: 10">
+<label for="profit">Lucro desejado (%)<span class="hint">O que você quer ganhar em cima de cada venda, além do seu tempo. Comece com 20%.</span></label>
+<input id="profit" inputmode="decimal" placeholder="Ex.: 20">
+</section>
+
+<section class="step" data-s="4">
+<h2>Passo 5: seu preço</h2>
+<div id="result"></div>
+</section>
+
+<div class="nav"><button class="btn ghost" id="prev">Voltar</button><button class="btn" id="next">Continuar</button></div>
+
+<div class="saved" id="saved"></div>
+</main>
+
+<div class="bar"><div><span>Custo por unidade</span><br><strong id="barCost">R$ 0,00</strong></div><div style="text-align:right"><span>Preço sugerido</span><br><strong id="barPrice">R$ 0,00</strong></div></div>
+
+<script>
+var NAMES=["Produto","Ingredientes","Custos extras","Despesas e lucro","Resultado"];
+var blank=function(){return{name:"",yield:"",pack:"",hours:"",rate:"",energy:"",fee:"",fixed:"",profit:"",ings:[{n:"",price:"",qty:"",used:""}]}};
+var S=blank(),step=0,saved=[];
+var $=function(i){return document.getElementById(i)};
+var num=function(v){var n=parseFloat(String(v).replace(/\./g,function(m,o,s){return /,/.test(s)?"":m}).replace(",","."));return isFinite(n)?n:0};
+var brl=function(n){return "R$ "+n.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})};
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function load(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null}catch(e){return null}}
+
+function calc(){
+ var y=num(S.yield),ing=0;
+ S.ings.forEach(function(i){var q=num(i.qty);if(q>0)ing+=num(i.price)/q*num(i.used)});
+ var labor=num(S.hours)*num(S.rate),en=num(S.energy);
+ var batch=ing+labor+en;
+ var unit=y>0?batch/y+num(S.pack):0;
+ var pct=num(S.fee)+num(S.fixed)+num(S.profit);
+ var ok=pct<100,price=ok&&unit>0?unit/(1-pct/100):0;
+ return{y:y,ing:ing,labor:labor,en:en,batch:batch,unit:unit,pct:pct,ok:ok,price:price};
+}
+function ingCost(i){var q=num(i.qty);return q>0?num(i.price)/q*num(i.used):0}
+
+function renderIngs(){
+ $("ings").innerHTML=S.ings.map(function(i,k){
+  return '<div class="ing"><div class="top"><input data-k="'+k+'" data-f="n" placeholder="Nome do item (ex.: leite condensado)" value="'+esc(i.n)+'"><button class="x" data-del="'+k+'" aria-label="Remover item">×</button></div>'+
+  '<div class="g"><div><label>Preço pago (R$)</label><input inputmode="decimal" data-k="'+k+'" data-f="price" value="'+esc(i.price)+'" placeholder="7,50"></div>'+
+  '<div><label>Qtd. na embalagem</label><input inputmode="decimal" data-k="'+k+'" data-f="qty" value="'+esc(i.qty)+'" placeholder="395"></div>'+
+  '<div><label>Qtd. usada no lote</label><input inputmode="decimal" data-k="'+k+'" data-f="used" value="'+esc(i.used)+'" placeholder="790"></div></div>'+
+  '<div class="cost" id="ic'+k+'">Custo deste item: '+brl(ingCost(i))+'</div></div>';
+ }).join("");
+}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+
+function renderResult(){
+ var c=calc(),h="";
+ if(!c.y){h='<div class="warn">Volte ao passo 1 e diga quantas unidades saem de um lote.</div>';}
+ else if(!c.ok){h='<div class="warn">A soma de taxas, despesas e lucro chegou a '+c.pct.toLocaleString("pt-BR")+'%. Ela precisa ficar abaixo de 100%. Volte ao passo 4 e reduza algum valor.</div>';}
+ else if(!c.unit){h='<div class="warn">Ainda faltam custos. Preencha os ingredientes no passo 2.</div>';}
+ else{
+  var fee=c.price*num(S.fee)/100,fx=c.price*num(S.fixed)/100,pr=c.price*num(S.profit)/100;
+  var round=Math.ceil(c.price*2)/2;
+  h='<div class="price"><small>Preço de venda de '+esc(S.name||"1 unidade")+'</small><div class="big">'+brl(c.price)+'</div><small>por unidade</small></div>'+
+  '<div class="help"><b>Preço redondo</b>Arredondando para cima fica '+brl(round)+', mais fácil de cobrar e de dar troco.</div>'+
+  '<h2 style="font-size:19px;margin-top:18px">Para onde vai cada real</h2><div class="wrap"><table>'+
+  '<tr><td>Custo para produzir (ingredientes, tempo, energia, embalagem)</td><td>'+brl(c.unit)+'</td></tr>'+
+  '<tr><td>Taxas de venda</td><td>'+brl(fee)+'</td></tr>'+
+  '<tr><td>Despesas do negócio</td><td>'+brl(fx)+'</td></tr>'+
+  '<tr><td>Lucro</td><td>'+brl(pr)+'</td></tr></table></div>'+
+  '<p>Vendendo o lote inteiro ('+c.y.toLocaleString("pt-BR")+' unidades) a '+brl(c.price)+', você recebe <b>'+brl(c.price*c.y)+'</b> e o lucro é de <b>'+brl(pr*c.y)+'</b>.</p>'+
+  '<div class="help"><b>Como a conta foi feita</b>Custo por unidade ÷ (1 − soma das porcentagens). Isso garante que, depois de pagar taxas e despesas, a margem de lucro escolhida realmente sobre.</div>'+
+  '<button class="btn" id="save">Guardar este produto</button>';
+ }
+ $("result").innerHTML=h;
+ var sv=$("save");if(sv)sv.onclick=saveProd;
+}
+function renderSaved(){
+ if(!saved.length){$("saved").innerHTML="";return}
+ $("saved").innerHTML='<h2 style="font-size:19px">Produtos guardados</h2>'+saved.map(function(p,k){
+  var c=calcOf(p);return '<div class="it"><button class="nm" data-open="'+k+'">'+esc(p.name||"Sem nome")+' · '+brl(c.price)+'</button><button class="x" data-rm="'+k+'" aria-label="Apagar">×</button></div>'}).join("");
+}
+function calcOf(p){var o=S;S=p;var c=calc();S=o;return c}
+function saveProd(){
+ var i=-1;saved.forEach(function(p,k){if(p.name&&p.name===S.name)i=k});
+ var copy=JSON.parse(JSON.stringify(S));
+ if(i>=0)saved[i]=copy;else saved.push(copy);
+ store("pricing-saved",saved);renderSaved();
+ $("save").textContent="Guardado!";
+}
+function updateBar(){var c=calc();$("barCost").textContent=brl(c.unit);$("barPrice").textContent=brl(c.price)}
+function persist(){store("pricing-current",S)}
+
+function show(){
+ document.querySelectorAll(".step").forEach(function(e){e.classList.toggle("show",+e.dataset.s===step)});
+ $("tabs").innerHTML=NAMES.map(function(n,k){return '<button class="tab '+(k===step?"on":k<step?"done":"")+'" data-go="'+k+'" aria-label="Ir para '+n+'"></button>'}).join("");
+ $("stepname").textContent="Etapa "+(step+1)+" de 5: "+NAMES[step];
+ $("prev").style.visibility=step?"visible":"hidden";
+ $("next").style.display=step===4?"none":"inline-block";
+ if(step===4)renderResult();
+ window.scrollTo(0,0);
+}
+function fill(){
+ ["name","yield","pack","hours","rate","energy","fee","fixed","profit"].forEach(function(f){$(f).value=S[f]});
+ renderIngs();updateBar();
+}
+["name","yield","pack","hours","rate","energy","fee","fixed","profit"].forEach(function(f){
+ $(f).addEventListener("input",function(){S[f]=$(f).value;persist();updateBar()});
+});
+$("ings").addEventListener("input",function(e){
+ var t=e.target,k=t.dataset.k;if(k==null)return;
+ S.ings[k][t.dataset.f]=t.value;
+ $("ic"+k).textContent="Custo deste item: "+brl(ingCost(S.ings[k]));
+ persist();updateBar();
+});
+$("ings").addEventListener("click",function(e){
+ var d=e.target.dataset.del;if(d==null)return;
+ S.ings.splice(+d,1);if(!S.ings.length)S.ings.push({n:"",price:"",qty:"",used:""});
+ renderIngs();persist();updateBar();
+});
+$("addIng").onclick=function(){S.ings.push({n:"",price:"",qty:"",used:""});renderIngs();persist()};
+$("next").onclick=function(){if(step<4){step++;show()}};
+$("prev").onclick=function(){if(step>0){step--;show()}};
+$("tabs").addEventListener("click",function(e){var g=e.target.dataset.go;if(g!=null){step=+g;show()}});
+$("new").onclick=function(){S=blank();step=0;persist();fill();show()};
+$("ex").onclick=function(){
+ S={name:"Brigadeiro gourmet",yield:"30",pack:"0,40",hours:"2",rate:"15",energy:"2",fee:"5",fixed:"10",profit:"20",
+ ings:[{n:"Leite condensado",price:"7,50",qty:"395",used:"790"},{n:"Chocolate em pó",price:"12",qty:"200",used:"60"},{n:"Manteiga",price:"9",qty:"200",used:"30"},{n:"Granulado",price:"8",qty:"500",used:"150"}]};
+ step=0;persist();fill();show();
+};
+$("saved").addEventListener("click",function(e){
+ var o=e.target.dataset.open,r=e.target.dataset.rm;
+ if(o!=null){S=JSON.parse(JSON.stringify(saved[+o]));persist();fill();step=4;show()}
+ if(r!=null){saved.splice(+r,1);store("pricing-saved",saved);renderSaved()}
+});
+(function(){var c=load("pricing-current"),s=load("pricing-saved");if(c&&c.ings)S=c;if(s&&s.length)saved=s;fill();renderSaved();show()})();
+</script>
+</body>
+</html>
